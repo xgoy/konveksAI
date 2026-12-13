@@ -1,0 +1,213 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum WorkshopSpecialty {
+  KEMEJA
+  KAOS
+  JAKET
+  CELANA
+}
+
+enum OrderAgentState {
+  IDLE
+  PLANNING
+  WAITING_PO_APPROVAL
+  IN_PRODUCTION
+  WAITING_QC_APPROVAL
+  COMPLETED
+  CANCELLED
+}
+
+enum SubPoStatus {
+  DRAFT
+  DISPATCHED
+  SUBMITTED_FOR_QC
+  REWORK_REQUIRED
+  APPROVED
+}
+
+enum QcAiVerdict {
+  RECOMMEND_PASS
+  RECOMMEND_REWORK
+}
+
+enum QcHumanDecision {
+  PENDING
+  APPROVED
+  REJECTED_REWORK
+}
+
+enum EscrowEntryType {
+  LOCK_FUNDS
+  RELEASE_DP_MATERIAL
+  RELEASE_FINAL_QC
+  HOLD_REWORK
+}
+
+enum EscrowEntryStatus {
+  LOCKED
+  RELEASED
+  HELD
+}
+
+enum AgentPhase {
+  PLANNING
+  DISPATCH
+  QC_INSPECTION
+  SETTLEMENT
+}
+
+enum AgentStepStatus {
+  SUCCESS
+  PAUSED_FOR_HUMAN
+  FAILED
+}
+
+model Workshop {
+  id                   String            @id @default(cuid())
+  code                 String            @unique
+  name                 String
+  clusterCity          String            @map("cluster_city")
+  specialty            WorkshopSpecialty
+  dailyCapacityPcs     Int               @map("daily_capacity_pcs")
+  availableCapacityPcs Int               @map("available_capacity_pcs")
+  costPerPcsIdr        Int               @map("cost_per_pcs_idr")
+  qcScore              Int               @map("qc_score")
+  onTimeRate           Int               @map("on_time_rate")
+  contactHandle        String            @map("contact_handle")
+  isActive             Boolean           @default(true) @map("is_active")
+  createdAt            DateTime          @default(now()) @map("created_at")
+  updatedAt            DateTime          @updatedAt @map("updated_at")
+
+  subPos SubPo[]
+
+  @@index([specialty, isActive, qcScore])
+  @@map("workshops")
+}
+
+model Material {
+  id             String            @id @default(cuid())
+  sku            String            @unique
+  name           String
+  category       WorkshopSpecialty
+  unit           String            @default("meter")
+  metersPerPcs   Float             @default(1.8) @map("meters_per_pcs")
+  retailPriceIdr Int               @map("retail_price_idr")
+  bulkPriceIdr   Int               @map("bulk_price_idr")
+  bulkMinQty     Int               @map("bulk_min_qty")
+  supplierName   String            @map("supplier_name")
+  leadTimeDays   Int               @map("lead_time_days")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+
+  @@index([category])
+  @@map("materials")
+}
+
+model Order {
+  id                String          @id @default(cuid())
+  orderCode         String          @unique @map("order_code")
+  brandName         String          @map("brand_name")
+  promptText        String          @map("prompt_text")
+  productSpecJson   Json            @map("product_spec_json")
+  totalQty          Int             @map("total_qty")
+  deadlineDays      Int             @map("deadline_days")
+  maxBudgetIdr      Int             @map("max_budget_idr")
+  estimatedTotalIdr Int?            @map("estimated_total_idr")
+  bulkSavingsIdr    Int?            @map("bulk_savings_idr")
+  agentState        OrderAgentState @default(IDLE) @map("agent_state")
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
+
+  subPos        SubPo[]
+  escrowEntries EscrowLedger[]
+  agentSteps    AgentStep[]
+
+  @@index([agentState, createdAt])
+  @@map("orders")
+}
+
+model SubPo {
+  id            String      @id @default(cuid())
+  orderId       String      @map("order_id")
+  workshopId    String      @map("workshop_id")
+  poNumber      String      @unique @map("po_number")
+  allocatedQty  Int         @map("allocated_qty")
+  unitCostIdr   Int         @map("unit_cost_idr")
+  subtotalIdr   Int         @map("subtotal_idr")
+  targetDueDate DateTime    @map("target_due_date")
+  status        SubPoStatus @default(DRAFT)
+  webhookSentAt DateTime?   @map("webhook_sent_at")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+
+  order         Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  workshop      Workshop       @relation(fields: [workshopId], references: [id], onDelete: Restrict)
+  qcReports     QcReport[]
+  escrowEntries EscrowLedger[]
+
+  @@index([orderId, status])
+  @@index([workshopId])
+  @@map("sub_pos")
+}
+
+model QcReport {
+  id              String          @id @default(cuid())
+  subPoId         String          @map("sub_po_id")
+  imageUrl        String          @map("image_url")
+  aiVerdict       QcAiVerdict     @map("ai_verdict")
+  aiConfidence    Int             @map("ai_confidence")
+  aiChecklistJson Json            @map("ai_checklist_json")
+  aiSummary       String          @map("ai_summary")
+  humanDecision   QcHumanDecision @default(PENDING) @map("human_decision")
+  humanNotes      String?         @map("human_notes")
+  decidedAt       DateTime?       @map("decided_at")
+  createdAt       DateTime        @default(now()) @map("created_at")
+
+  subPo SubPo @relation(fields: [subPoId], references: [id], onDelete: Cascade)
+
+  @@index([subPoId, humanDecision])
+  @@map("qc_reports")
+}
+
+model EscrowLedger {
+  id         String            @id @default(cuid())
+  orderId    String            @map("order_id")
+  subPoId    String?           @map("sub_po_id")
+  entryType  EscrowEntryType   @map("entry_type")
+  amountIdr  Int               @map("amount_idr")
+  status     EscrowEntryStatus
+  approvedBy String?           @map("approved_by")
+  note       String?
+  createdAt  DateTime          @default(now()) @map("created_at")
+
+  order Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  subPo SubPo? @relation(fields: [subPoId], references: [id], onDelete: SetNull)
+
+  @@index([orderId, entryType])
+  @@map("escrow_ledger")
+}
+
+model AgentStep {
+  id            String          @id @default(cuid())
+  orderId       String          @map("order_id")
+  stepOrder     Int             @map("step_order")
+  phase         AgentPhase
+  toolName      String          @map("tool_name")
+  reasoningNote String          @map("reasoning_note")
+  inputJson     Json            @map("input_json")
+  outputJson    Json            @map("output_json")
+  status        AgentStepStatus
+  createdAt     DateTime        @default(now()) @map("created_at")
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, stepOrder])
+  @@map("agent_steps")
+}

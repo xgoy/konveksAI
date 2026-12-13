@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant reduced-transparency (@media (prefers-reduced-transparency: reduce));
+
+:root {
+  --canvas-bg: #fafafa;
+  --surface-bg: #ffffff;
+  --surface-subtle: #f4f4f5;
+  --ink-primary: #09090b;
+  --ink-secondary: #52525b;
+  --border-hairline: rgb(9 9 11 / 0.1);
+  --focus-ring: #b45309;
+  --glass-chrome-fill: rgb(255 255 255 / 0.72);
+  --glass-hero-card-fill: rgb(255 255 255 / 0.76);
+}
+
+.dark {
+  --canvas-bg: #09090b;
+  --surface-bg: #111113;
+  --surface-subtle: #18181b;
+  --ink-primary: #fafafa;
+  --ink-secondary: #a1a1aa;
+  --border-hairline: rgb(255 255 255 / 0.1);
+  --focus-ring: #f59e0b;
+  --glass-chrome-fill: rgb(17 17 19 / 0.64);
+  --glass-hero-card-fill: rgb(17 17 19 / 0.68);
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--canvas-bg);
+    color: var(--ink-primary);
+  }
+
+  body {
+    background-color: var(--canvas-bg);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Monochrome editorial directional scrim over the hero photograph for crisp contrast. */
+.hero-photo-scrim {
+  background:
+    linear-gradient(
+      90deg,
+      #fafafa 0%,
+      #fafafa 26%,
+      rgb(250 250 250 / 0.9) 46%,
+      rgb(250 250 250 / 0.42) 72%,
+      rgb(250 250 250 / 0.28) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgb(250 250 250 / 0.32) 0%,
+      transparent 28%,
+      transparent 78%,
+      #fafafa 100%
+    );
+}
+
+.dark .hero-photo-scrim {
+  background:
+    linear-gradient(
+      90deg,
+      #09090b 0%,
+      #09090b 26%,
+      rgb(9 9 11 / 0.88) 46%,
+      rgb(9 9 11 / 0.42) 72%,
+      rgb(9 9 11 / 0.3) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgb(9 9 11 / 0.46) 0%,
+      transparent 26%,
+      transparent 76%,
+      #09090b 100%
+    );
+}
+
+/* NyxUI Glassmorphism restricted strictly to floating chrome and the hero preview card (R-10). */
+.glass-chrome {
+  background: var(--glass-chrome-fill);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 0.05),
+    0 8px 24px -8px rgb(0 0 0 / 0.14),
+    inset 0 1px 0 rgb(255 255 255 / 0.72);
+}
+
+.dark .glass-chrome {
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 0.35),
+    0 12px 28px -8px rgb(0 0 0 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+
+.glass-hero-card {
+  background: var(--glass-hero-card-fill);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 0.06),
+    0 20px 44px -12px rgb(0 0 0 / 0.18),
+    inset 0 1px 0 rgb(255 255 255 / 0.75);
+}
+
+.dark .glass-hero-card {
+  box-shadow:
+    0 1px 1px rgb(0 0 0 / 0.4),
+    0 24px 52px -12px rgb(0 0 0 / 0.65),
+    inset 0 1px 0 rgb(255 255 255 / 0.14);
+}
+
+.glass-specular {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glass-specular {
+    display: block;
+    background: radial-gradient(
+      220px circle at var(--mx, 20%) var(--my, 12%),
+      rgb(255 255 255 / 0.24),
+      transparent 60%
+    );
+    mix-blend-mode: soft-light;
+  }
+
+  .dark .glass-specular {
+    background: radial-gradient(
+      220px circle at var(--mx, 20%) var(--my, 12%),
+      rgb(255 255 255 / 0.1),
+      transparent 60%
+    );
+  }
+}
+
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .glass-chrome,
+  .glass-hero-card {
+    background: #ffffff;
+  }
+
+  .dark .glass-chrome,
+  .dark .glass-hero-card {
+    background: #111113;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass-chrome,
+  .glass-hero-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #ffffff;
+  }
+
+  .dark .glass-chrome,
+  .dark .glass-hero-card {
+    background: #111113;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
