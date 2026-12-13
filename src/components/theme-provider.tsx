@@ -19,7 +19,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   toggleTheme: () => {},
 });
 
-const STORAGE_KEY = "konveksai-theme";
+const STORAGE_KEY = "konveksai-theme-v2";
 const listeners = new Set<() => void>();
 
 function emitThemeChange() {

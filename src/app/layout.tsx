@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 // Synchronize persisted theme class before paint to prevent theme flash on reload.
 // Light mode is the default; dark mode activates only when explicitly persisted.
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("konveksai-theme");if(t==="dark"){document.documentElement.classList.add("dark");}else{document.documentElement.classList.remove("dark");}}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("konveksai-theme-v2");if(t==="dark"){document.documentElement.classList.add("dark");}else{document.documentElement.classList.remove("dark");}}catch(e){}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
