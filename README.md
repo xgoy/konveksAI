@@ -104,7 +104,9 @@ Contoh alur *end-to-end* yang didukung oleh skema dan kontrak agen:
 
 Seluruh data pada lingkungan demo menggunakan **data sintetis/fiktif** (tanpa data pribadi nyata).
 
-- **Mode Akses Demo**: 1-Click Demo Mode (tanpa login manual). *[URL deployment dan detail akun demo akan diisi sebelum batas pengumpulan 6 Januari 2027]*
+- **Live Deployment**: https://konveks-ai.vercel.app (Landing) dan https://konveks-ai.vercel.app/workspace (Interactive Workspace)
+- **Repository Publik**: https://github.com/xgoy/konveksAI
+- **Mode Akses Demo**: 1-Click Demo Mode (tanpa login manual, siap dipakai langsung oleh juri; tersedia tombol **Reset Demo** untuk memulihkan kondisi awal kapan saja).
 - **Pre-seeded Demo Order**: `ORD-DEMO-2026-001` (`Sora Wear Lokal (Demo)`, status `WAITING_PO_APPROVAL`)
 
 ---
