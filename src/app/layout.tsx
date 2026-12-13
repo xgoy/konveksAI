@@ -22,19 +22,20 @@ export const metadata: Metadata = {
 };
 
 // Synchronize persisted theme class before paint to prevent theme flash on reload.
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("konveksai-theme");if(t==="light"){document.documentElement.classList.remove("dark");}else{document.documentElement.classList.add("dark");}}catch(e){}})();`;
+// Light mode is the default; dark mode activates only when explicitly persisted.
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("konveksai-theme");if(t==="dark"){document.documentElement.classList.add("dark");}else{document.documentElement.classList.remove("dark");}}catch(e){}})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="id"
-      className={`${plusJakartaSans.variable} ${ibmPlexMono.variable} dark h-full antialiased`}
+      className={`${plusJakartaSans.variable} ${ibmPlexMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-full flex flex-col bg-[#fafafa] text-[#09090b] dark:bg-[#09090b] dark:text-[#fafafa]">
+      <body className="min-h-full flex flex-col bg-[#fafafa] text-[#09090b] transition-colors duration-200 dark:bg-[#09090b] dark:text-[#fafafa]">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

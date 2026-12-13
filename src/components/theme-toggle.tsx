@@ -11,8 +11,8 @@ export function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       aria-label={isDark ? "Ubah ke mode terang" : "Ubah ke mode gelap"}
-      aria-pressed={!isDark}
-      className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-zinc-900/12 bg-white/80 px-3 text-xs font-medium text-zinc-900 transition-colors hover:bg-zinc-100 active:scale-[0.98] dark:border-white/12 dark:bg-zinc-900/80 dark:text-zinc-100 dark:hover:bg-zinc-800"
+      aria-pressed={isDark}
+      className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-zinc-900/12 bg-white/80 px-3 text-xs font-medium text-zinc-900 transition-colors duration-200 hover:bg-zinc-100 active:scale-[0.98] dark:border-white/12 dark:bg-zinc-900/80 dark:text-zinc-100 dark:hover:bg-zinc-800"
     >
       <svg
         width="14"

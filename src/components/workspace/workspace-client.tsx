@@ -384,7 +384,7 @@ export function WorkspaceClient() {
     : [];
 
   return (
-    <div className="min-h-screen bg-[#fafafa] text-[#09090b] dark:bg-[#09090b] dark:text-[#fafafa]">
+    <div className="min-h-screen bg-[#fafafa] text-[#09090b] transition-colors duration-200 dark:bg-[#09090b] dark:text-[#fafafa]">
       <a
         href="#workspace-main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-[#B45309] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white dark:focus:bg-[#F59E0B] dark:focus:text-[#09090b]"
@@ -475,7 +475,7 @@ export function WorkspaceClient() {
                       <div
                         role="listbox"
                         aria-label="Daftar order aktif"
-                        className="absolute right-0 top-full z-50 mt-2 w-72 rounded-xl border border-zinc-900/12 bg-white p-1.5 shadow-lg dark:border-white/12 dark:bg-[#111113]"
+                        className="fade-enter absolute right-0 top-full z-50 mt-2 w-72 rounded-xl border border-zinc-900/12 bg-white p-1.5 shadow-lg dark:border-white/12 dark:bg-[#111113]"
                       >
                         {overview.orders.map((order) => {
                           const isSelected = order.id === selectedOrder.id;
@@ -546,7 +546,7 @@ export function WorkspaceClient() {
         {feedback ? (
           <div
             role={feedback.kind === "error" ? "alert" : "status"}
-            className={`mb-5 rounded-xl border p-4 text-sm ${
+            className={`fade-enter mb-5 rounded-xl border p-4 text-sm ${
               feedback.kind === "error"
                 ? "border-red-700/35 bg-[#FEF2F2] text-[#991B1B] dark:border-red-400/35 dark:bg-[#1F1214] dark:text-[#FCA5A5]"
                 : "border-zinc-900/15 bg-white text-[#09090b] dark:border-white/15 dark:bg-[#111113] dark:text-[#fafafa]"
@@ -599,9 +599,9 @@ export function WorkspaceClient() {
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
             {/* Solid architectural workbench surface (left 8 cols) */}
             <div className="lg:col-span-8">
-              <div className="rounded-xl border border-zinc-900/10 bg-white p-5 dark:border-white/10 dark:bg-[#111113] sm:p-6">
+              <div className="rounded-xl border border-zinc-900/10 bg-white p-5 transition-colors duration-200 dark:border-white/10 dark:bg-[#111113] sm:p-6">
                 {roleView === "brand" ? (
-                  <div className="space-y-6">
+                  <div key={`brand-${selectedOrder?.id ?? "empty"}`} className="fade-enter space-y-6">
                     {/* Command Brief Composer */}
                     <section className="rounded-xl border border-zinc-900/10 bg-zinc-50 p-4 dark:border-white/10 dark:bg-[#18181b]">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1069,16 +1069,18 @@ export function WorkspaceClient() {
                     )}
                   </div>
                 ) : selectedOrder ? (
-                  <PortalKonveksiPanel
-                    order={selectedOrder}
-                    aiConfigured={overview?.environment.aiConfigured ?? false}
-                    onInspectSuccess={(updatedOrder, message) => {
-                      void fetchOverview(updatedOrder.id);
-                      setRoleView("brand");
-                      setFeedback({ kind: "success", text: message });
-                    }}
-                    onSwitchToBrand={() => setRoleView("brand")}
-                  />
+                  <div key={`workshop-${selectedOrder.id}`} className="fade-enter">
+                    <PortalKonveksiPanel
+                      order={selectedOrder}
+                      aiConfigured={overview?.environment.aiConfigured ?? false}
+                      onInspectSuccess={(updatedOrder, message) => {
+                        void fetchOverview(updatedOrder.id);
+                        setRoleView("brand");
+                        setFeedback({ kind: "success", text: message });
+                      }}
+                      onSwitchToBrand={() => setRoleView("brand")}
+                    />
+                  </div>
                 ) : (
                   <div className="rounded-xl border border-zinc-900/10 bg-zinc-50 p-6 text-sm text-zinc-600 dark:border-white/10 dark:bg-[#18181b] dark:text-zinc-400">
                     Belum ada order aktif untuk Portal Konveksi.

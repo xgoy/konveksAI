@@ -36,7 +36,7 @@ export function TransparencyRail({
     .reduce((sum, entry) => sum + entry.amountIdr, 0);
 
   return (
-    <aside className="rounded-xl border border-zinc-900/10 bg-white p-4 dark:border-white/10 dark:bg-[#111113] sm:p-5">
+    <aside className="rounded-xl border border-zinc-900/10 bg-white p-4 transition-colors duration-200 dark:border-white/10 dark:bg-[#111113] sm:p-5">
       <div
         role="tablist"
         aria-label="Panel transparansi agen, escrow, dan klaster konveksi"
@@ -91,10 +91,11 @@ export function TransparencyRail({
 
       {activeTab === "trace" ? (
         <div
+          key="panel-trace"
           id="panel-trace"
           role="tabpanel"
           aria-labelledby="tab-trace"
-          className="mt-4 space-y-3"
+          className="fade-enter mt-4 space-y-3"
         >
           {steps.length === 0 ? (
             <div className="rounded-lg border border-zinc-900/10 bg-zinc-50 p-4 text-sm text-zinc-600 dark:border-white/10 dark:bg-[#18181b] dark:text-zinc-400">
@@ -171,10 +172,11 @@ export function TransparencyRail({
 
       {activeTab === "escrow" ? (
         <div
+          key="panel-escrow"
           id="panel-escrow"
           role="tabpanel"
           aria-labelledby="tab-escrow"
-          className="mt-4 space-y-3"
+          className="fade-enter mt-4 space-y-3"
         >
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-lg border border-zinc-900/10 bg-zinc-50 p-3 dark:border-white/10 dark:bg-[#18181b]">
@@ -235,10 +237,11 @@ export function TransparencyRail({
 
       {activeTab === "workshops" ? (
         <div
+          key="panel-workshops"
           id="panel-workshops"
           role="tabpanel"
           aria-labelledby="tab-workshops"
-          className="mt-4 max-h-[540px] divide-y divide-zinc-900/10 overflow-y-auto rounded-lg border border-zinc-900/10 dark:divide-white/10 dark:border-white/10"
+          className="fade-enter mt-4 max-h-[540px] divide-y divide-zinc-900/10 overflow-y-auto rounded-lg border border-zinc-900/10 dark:divide-white/10 dark:border-white/10"
         >
           {workshops.map((workshop) => (
             <div

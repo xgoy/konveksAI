@@ -15,7 +15,7 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: "dark",
+  theme: "light",
   toggleTheme: () => {},
 });
 
@@ -39,7 +39,7 @@ function applyThemeToDom(theme: Theme) {
 }
 
 function getThemeSnapshot(): Theme {
-  if (typeof window === "undefined") return "dark";
+  if (typeof window === "undefined") return "light";
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored === "light" || stored === "dark") {
@@ -52,7 +52,7 @@ function getThemeSnapshot(): Theme {
 }
 
 function getServerThemeSnapshot(): Theme {
-  return "dark";
+  return "light";
 }
 
 function subscribeTheme(onStoreChange: () => void) {
@@ -60,7 +60,7 @@ function subscribeTheme(onStoreChange: () => void) {
 
   const handleStorage = (event: StorageEvent) => {
     if (event.key !== STORAGE_KEY) return;
-    const next: Theme = event.newValue === "light" ? "light" : "dark";
+    const next: Theme = event.newValue === "dark" ? "dark" : "light";
     applyThemeToDom(next);
     onStoreChange();
   };
@@ -73,7 +73,7 @@ function subscribeTheme(onStoreChange: () => void) {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  // useSyncExternalStore hydrates from the server snapshot first, avoiding React #418 when localStorage is "light".
+  // useSyncExternalStore hydrates from the server snapshot first, avoiding React #418 when localStorage is "dark".
   const theme = useSyncExternalStore(
     subscribeTheme,
     getThemeSnapshot,
